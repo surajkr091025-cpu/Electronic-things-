@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electronic Things</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f8fb;color:#17202b}
+header{background:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0001}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:#2864e8}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px}
+.cart{background:#17202b;color:white}
+.hero{margin:22px 5%;padding:35px 25px;border-radius:18px;background:linear-gradient(120deg,#101b2d,#315f9f);color:white}
+.hero h1{font-size:35px;margin:10px 0}
+.hero p{color:#dce7f8;line-height:1.5}
+.hero button{background:white;color:#17202b;font-weight:bold}
+.search{margin:20px 5%;display:flex;gap:8px}
+.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px}
+.categories{display:flex;gap:9px;overflow:auto;padding:0 5% 20px}
+.categories button{background:white;border:1px solid #e5e7eb;white-space:nowrap}
+.categories button.active{background:#2864e8;color:white}
+h2{margin:15px 5%}
+.products{padding:0 5%;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:white;padding:13px;border-radius:14px;border:1px solid #eee}
+.pic{height:110px;background:#f1f5fa;border-radius:10px;display:grid;place-items:center;font-size:52px}
+.card h3{font-size:15px;min-height:35px}
+.price{font-weight:bold;font-size:17px}
+.add{background:#2864e8;color:white;width:100%;margin-top:10px}
+footer{text-align:center;background:#17202b;color:white;padding:25px;margin-top:35px}
+#cartbox{display:none;position:fixed;inset:0;background:#0008;z-index:5}
+.panel{background:white;margin:10% auto;padding:22px;border-radius:15px;width:90%;max-width:400px}
+.panel button{margin:5px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Electronic <span>Things.</span></div>
+<button class="cart" onclick="showCart()">🛒 Cart <span id="count">0</span></button>
+</header>
+
+<section class="hero">
+<p>WELCOME TO ELECTRONIC THINGS</p>
+<h1>Technology made simple.</h1>
+<p>Discover gadgets, electronics and smart accessories for everyday life.</p>
+<button onclick="document.getElementById('products').scrollIntoView()">Explore Products →</button>
+</section>
+
+<div class="search">
+<input id="search" placeholder="Search products..." oninput="render()">
+</div>
+
+<div class="categories" id="categories">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Mobiles',this)">Mobiles</button>
+<button onclick="filter('Audio',this)">Audio</button>
+<button onclick="filter('Wearables',this)">Smartwatches</button>
+<button onclick="filter('Computers',this)">Computers</button>
+<button onclick="filter('Accessories',this)">Accessories</button>
+</div>
+
+<h2 id="products">Popular Products</h2>
+<div class="products" id="list"></div>
+
+<footer>
+<h3>Electronic Things.</h3>
+<p>Simple choices. Smart technology.</p>
+<p>© 2026 Electronic Things</p>
+</footer>
+
+<div id="cartbox">
+<div class="panel">
+<h2>Your Shopping Cart</h2>
+<div id="cartitems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="checkout()" style="background:#2864e8;color:white">Order on WhatsApp</button>
+<button onclick="closeCart()">Close</button>
+</div>
+</div>
+
+<script>
+const products=[
+{name:"Wireless Earbuds",price:1299,icon:"🎧",cat:"Audio"},
+{name:"Bluetooth Speaker",price:1899,icon:"🔊",cat:"Audio"},
+{name:"Smart Watch",price:2199,icon:"⌚",cat:"Wearables"},
+{name:"Smartphone",price:9999,icon:"📱",cat:"Mobiles"},
+{name:"Laptop",price:32999,icon:"💻",cat:"Computers"},
+{name:"Fast Charger",price:699,icon:"🔌",cat:"Accessories"},
+{name:"Wireless Keyboard",price:1199,icon:"⌨️",cat:"Accessories"},
+{name:"Digital Camera",price:2499,icon:"📷",cat:"Accessories"}
+];
+
+let category="All";
+let cart=[];
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let data=products.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q));
+document.getElementById("list").innerHTML=data.map((p,i)=>`
+<div class="card">
+<div class="pic">${p.icon}</div>
+<h3>${p.name}</h3>
+<p class="price">₹${p.price.toLocaleString("en-IN")}</p>
+<button class="add" onclick="add('${p.name}')">Add to Cart +</button>
+</div>`).join("")||"No products found";
+}
+
+function filter(cat,btn){
+category=cat;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function add(name){
+let p=products.find(x=>x.name===name);
+let old=cart.find(x=>x.name===name);
+if(old)old.qty++;
+else cart.push({...p,qty:1});
+document.getElementById("count").innerText=cart.reduce((s,p)=>s+p.qty,0);
+}
+
+function showCart(){
+document.getElementById("cartbox").style.display="block";
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+document.getElementById("cartitems").innerHTML=cart.length?
+cart.map(p=>`<p>${p.name} × ${p.qty} — ₹${p.price*p.qty}</p>`).join(""):"Your cart is empty.";
+document.getElementById("total").innerText="Total: ₹"+total.toLocaleString("en-IN");
+}
+
+function closeCart(){
+document.getElementById("cartbox").style.display="none";
+}
+
+function checkout(){
+if(!cart.length){alert("Your cart is empty!");return;}
+alert("Demo only: WhatsApp ordering will be activated after adding the shop's verified number.");
+}
+
+render();
+</script>
+</body>
+</html>
